@@ -102,3 +102,24 @@ def profile_most_probable_kmer(
             best_kmer = kmer
 
     return best_kmer
+
+
+def greedy_motif_search(dna: list[str], k: int) -> list[str]:
+    t = len(dna)
+    best_motifs = [seq[:k] for seq in dna]
+    best_score = score(best_motifs)
+
+    first_seq = dna[0]
+    for i in range(len(first_seq) - k + 1):
+        motifs = [first_seq[i : i + k]]
+        for j in range(1, t):
+            counts = _counts_profile(motifs)
+            next_motif = _most_probable_by_counts(dna[j], k, counts)
+            motifs.append(next_motif)
+
+        current_score = score(motifs)
+        if current_score < best_score:
+            best_score = current_score
+            best_motifs = motifs
+
+    return best_motifs
