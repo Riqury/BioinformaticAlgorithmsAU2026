@@ -1,0 +1,118 @@
+Отчет по лабораторной
+Выполненные шаги:
+Часть 1
+1. Создание репозитория GitHub
+На GitHub создан репозиторий BioinformaticAlgorithmsAU2026
+2. Создание файла README.md
+На GitHub создан файл README.md через консоль, потом поправлен на сайте (уже после клонирования репозитория, пунктов 3-4).
+3. Установка и настройка Git
+Git установлен на компьютер (ОС Manjaro Linux). Команды:
+git --version
+git config --global user.name "zvyagina maria"
+git config --global user.email "zvyaginamo@gmail.com"
+git config --list
+Дополнительно для работы с GitHub по HTTPS настроено сохранение учётных данных (Personal Access Token) через помощник store, чтобы не вводить каждый раз пароль:
+git config --global credential.helper store
+4. Клонирование репозитория
+Репозиторий клонирован в локальную директорию на компьютере и проверено состояние:
+git clone https://github.com/Riqury/BioinformaticAlgorithmsAU2026.git
+cd BioinformaticAlgorithmsAU2026
+git status
+
+Часть 2. Ветвление и git revert
+5. Создание локальной ветки HW1
+git switch -c HW1
+6. Создание папки HW1 и трёх текстовых файлов
+Созданы файлы:
+HW1/hw1.txt — This is an initial file.
+HW1/test_revert.txt — This is a file for testing revert.
+HW1/test_revert_merge.txt — This is a file for testing revert and merge.
+7. Добавление файлов в индекс и первый коммит
+git status
+git add HW1/
+git diff --staged
+git commit -m "Add initial files for HW1"
+8. Отправка ветки HW1 в удалённый репозиторий
+git push -u origin HW1
+9. Создание ветки testing без переключения на неё
+git branch testing
+git branch
+10. Изменение файла HW1/hw1.txt в ветке HW1
+В файл HW1/hw1.txt добавлена строка This is a change.
+git status
+git diff
+11. Коммит и отправка изменений ветки HW1
+git add HW1/hw1.txt
+git commit -m "Update hw1 file"
+git push
+12. Переключение на testing и изменение HW1/test_revert.txt
+git switch testing
+В файл HW1/test_revert.txt добавлена строка This is a change.
+13. Коммит изменений в testing
+git add HW1/test_revert.txt
+git commit -m "Update file for revert testing"
+14. Отправка ветки testing
+git push -u origin testing
+15. Слияние testing с HW1
+git switch HW1
+git merge testing
+git push
+git --no-pager log --oneline --graph --all --decorate
+16. Отмена merge-коммита с помощью git revert
+git log --oneline --graph
+git revert -m 1 --no-edit 1bde365
+git push
+17. Переключение на testing и изменение test_revert_merge.txt
+git switch testing
+В файл HW1/test_revert_merge.txt добавлена строка This is a change.
+18. Коммит и отправка изменений в testing
+git add HW1/test_revert_merge.txt
+git commit -m "Update file for merge testing"
+git push
+19. Повторная попытка слияния testing с HW1
+git switch HW1
+git merge testing --no-edit
+git status
+git --no-pager log --oneline --graph --all --decorate
+20. Исправление проблемы с помощью повторного revert и удаление ветки testing
+Отменён revert-коммит b98e137:
+git revert --no-edit b98e137
+git status
+git branch -d testing
+git push origin --delete testing
+git push
+После этого в ветке HW1 одновременно присутствуют изменения во всех трёх файлах
+
+Состояние репозитория после пункта 11
+После пункта 11 в ветке HW1 поверх начального коммита(Add initial files for HW1), содержащего три файла (hw1.txt, test_revert.txt, test_revert_merge.txt), был сделан коммит(Update hw1 file). В нём изменён только файл HW1/hw1.txt — добавлена строка This is a change. Изменения отправлены в удалённую ветку origin/HW1. Ветка testing создана, но ещё не содержит новых коммитов.
+
+Ответ по пункту 15
+После выполнения git merge testing в ветке HW1 создан merge-коммит. В ветке HW1 одновременно присутствуют:
+    1ю Изменения в HW1/hw1.txt (из ветки HW1)
+    2. Изменения в HW1/test_revert.txt (из ветки testing)
+    3. Файл HW1/test_revert_merge.txt остаётся с исходным содержимым.
+
+Ответ по пункту 19
+Получилось ли выполнить слияние?
+Слияние прошло без ошибок и создало merge-коммит, но файл HW1/test_revert.txt остался без изменения
+
+Что ожидалось получить?
+Ожидалось, что после слияния в ветке HW1 будут присутствовать изменения во всех трёх файлах, включая добавление строки "This is a change." в HW1/test_revert.txt.
+
+Что произошло в действительности?
+Изменения оказались в HW1/hw1.txt и HW1/test_revert_merge.txt, но файл HW1/test_revert.txt остался с исходным содержимым "This is a file for testing revert." - изменение из него не восстановилось.
+
+Объяснение поведения Git:
+В пункте 16 с помощью git revert -m 1 был отменён merge-коммит 1bde365, в результате чего изменения, пришедшие из ветки testing (включая правку test_revert.txt в коммите d130bab), были удалены новым revert-коммитом. Git зафиксировал в истории, что эти изменения уже были влиты и затем намеренно отменены. В пункте 18 в ветке testing появился новый коммит 76f93a5, который изменил только test_revert_merge.txt. При повторном слиянии в пункте 19 Git корректно перенёс новое изменение (test_revert_merge.txt), но не стал повторно применять ранее отменённое изменение в test_revert.txt, так как считает его уже учтённым и отменённым в истории ветки HW1.
+
+Краткий список основных команд Git
+git status — состояние рабочей директории и индекса
+git add <файл/папка> — добавить изменения в индекс
+git commit -m "сообщение" — зафиксировать изменения
+git switch <ветка> / git switch -c <ветка> — переключить/создать ветку
+git branch / git branch -d <ветка> — список/удаление веток
+git merge <ветка> — слить ветку
+git revert <хеш> — отменить коммит новым коммитом
+git log --oneline --graph --all --decorate — история коммитов и веток
+git push / git push -u origin <ветка> — отправить изменения в удалённый репозиторий
+git pull — получить изменения из удалённого репозитория
