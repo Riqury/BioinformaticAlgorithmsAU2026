@@ -1,3 +1,3 @@
-#BioinformaticAlgorithmsAU2026
+# BioinformaticAlgorithmsAU2026
 
 ### *Некоторая очень важная информация*
